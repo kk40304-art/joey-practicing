@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese Vocabulary Challenge</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    text-align:center;
+    background:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1600') center/cover;
+    margin:0;
+}
+
+.screen{
+    background:rgba(255,255,255,0.9);
+    min-height:100vh;
+    padding:30px;
+}
+
+.hidden{
+    display:none;
+}
+
+button{
+    padding:12px 20px;
+    margin:10px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.word{
+    font-size:50px;
+    margin-top:30px;
+}
+
+.pinyin{
+    font-size:24px;
+    color:#555;
+    margin-bottom:30px;
+}
+
+.option{
+    display:block;
+    width:300px;
+    margin:10px auto;
+    padding:12px;
+    border:3px solid #ccc;
+    background:white;
+    cursor:pointer;
+    font-size:20px;
+}
+
+.correct{
+    border-color:green!important;
+    background:#d9ffd9!important;
+}
+
+.wrong{
+    border-color:red!important;
+    background:#ffd9d9!important;
+}
+
+#feedback{
+    font-size:22px;
+    margin-top:20px;
+    font-weight:bold;
+}
+
+#nextBtn{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" class="screen">
+
+<h1>🎉 Welcome!</h1>
+
+<h2>Chinese Vocabulary Challenge</h2>
+
+<p>Practice vocabulary from Lessons 1–3.</p>
+
+<p>Answer all questions and earn a score out of 100!</p>
+
+<button onclick="startGame()">Start</button>
+
+</div>
+
+<div id="game" class="screen hidden">
+
+<h2 id="progress"></h2>
+
+<div class="word" id="hanzi"></div>
+<div class="pinyin" id="pinyin"></div>
+
+<div id="options"></div>
+
+<div id="feedback"></div>
+
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+
+</div>
+
+<div id="result" class="screen hidden">
+
+<h1>Finished!</h1>
+
+<h2 id="scoreText"></h2>
+
+<button onclick="location.reload()">Play Again</button>
+
+</div>
+
+<script>
+
+const vocab = [
+
+{hanzi:"你好",pinyin:"nǐ hǎo",meaning:"hello"},
+{hanzi:"我",pinyin:"wǒ",meaning:"I / me"},
+{hanzi:"叫",pinyin:"jiào",meaning:"to be called"},
+{hanzi:"是",pinyin:"shì",meaning:"to be"},
+{hanzi:"他",pinyin:"tā",meaning:"he"},
+{hanzi:"什麼",pinyin:"shénme",meaning:"what"},
+{hanzi:"名字",pinyin:"míngzi",meaning:"name"},
+
+{hanzi:"有",pinyin:"yǒu",meaning:"to have"},
+{hanzi:"和",pinyin:"hé",meaning:"and"},
+{hanzi:"人",pinyin:"rén",meaning:"person"},
+{hanzi:"媽媽",pinyin:"māma",meaning:"mother"},
+{hanzi:"幾",pinyin:"jǐ",meaning:"how many"},
+{hanzi:"呢",pinyin:"ne",meaning:"question particle"},
+{hanzi:"老師",pinyin:"lǎoshī",meaning:"teacher"},
+{hanzi:"家",pinyin:"jiā",meaning:"family/home"},
+{hanzi:"哥哥",pinyin:"gēge",meaning:"older brother"},
+{hanzi:"五",pinyin:"wǔ",meaning:"five"},
+{hanzi:"弟弟",pinyin:"dìdi",meaning:"younger brother"},
+{hanzi:"個",pinyin:"gè",meaning:"measure word"},
+{hanzi:"四",pinyin:"sì",meaning:"four"},
+{hanzi:"三",pinyin:"sān",meaning:"three"},
+{hanzi:"爸爸",pinyin:"bàba",meaning:"father"},
+{hanzi:"妹妹",pinyin:"mèimei",meaning:"younger sister"},
+
+{hanzi:"你們",pinyin:"nǐmen",meaning:"you (plural)"},
+{hanzi:"十",pinyin:"shí",meaning:"ten"},
+{hanzi:"我們",pinyin:"wǒmen",meaning:"we"},
+{hanzi:"男生",pinyin:"nánshēng",meaning:"boy"},
+{hanzi:"兩",pinyin:"liǎng",meaning:"two"},
+{hanzi:"七",pinyin:"qī",meaning:"seven"},
+{hanzi:"六",pinyin:"liù",meaning:"six"},
+{hanzi:"班",pinyin:"bān",meaning:"class"},
+{hanzi:"九",pinyin:"jiǔ",meaning:"nine"},
+{hanzi:"同學",pinyin:"tóngxué",meaning:"classmate"},
+{hanzi:"八",pinyin:"bā",meaning:"eight"},
+{hanzi:"也",pinyin:"yě",meaning:"also"},
+{hanzi:"女生",pinyin:"nǚshēng",meaning:"girl"}
+
+];
+
+let questions=[];
+let current=0;
+let score=0;
+
+function shuffle(arr){
+return arr.sort(()=>Math.random()-0.5);
+}
+
+function startGame(){
+
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+
+questions=shuffle([...vocab]);
+
+loadQuestion();
+}
+
+function loadQuestion(){
+
+document.getElementById("feedback").innerHTML="";
+document.getElementById("nextBtn").style.display="none";
+
+let q=questions[current];
+
+document.getElementById("progress").innerHTML=
+`Question ${current+1} / ${questions.length}`;
+
+document.getElementById("hanzi").innerHTML=q.hanzi;
+document.getElementById("pinyin").innerHTML=q.pinyin;
+
+let choices=[q.meaning];
+
+while(choices.length<4){
+
+let random=vocab[Math.floor(Math.random()*vocab.length)].meaning;
+
+if(!choices.includes(random)){
+choices.push(random);
+}
+}
+
+choices=shuffle(choices);
+
+let html="";
+
+choices.forEach(choice=>{
+
+html+=`
+<div class="option"
+onclick="checkAnswer(this,'${choice.replace(/'/g,"")}')">
+${choice}
+</div>
+`;
+
+});
+
+document.getElementById("options").innerHTML=html;
+}
+
+function checkAnswer(element,choice){
+
+let q=questions[current];
+
+let options=document.querySelectorAll(".option");
+
+options.forEach(o=>o.onclick=null);
+
+if(choice===q.meaning){
+
+element.classList.add("correct");
+
+score++;
+
+document.getElementById("feedback").innerHTML=
+"✅ Correct!";
+
+}else{
+
+element.classList.add("wrong");
+
+options.forEach(o=>{
+
+if(o.innerText===q.meaning){
+
+o.classList.add("correct");
+
+}
+
+});
+
+document.getElementById("feedback").innerHTML=
+`❌ Correct Answer: ${q.meaning}`;
+
+}
+
+document.getElementById("nextBtn").style.display="inline-block";
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current>=questions.length){
+
+finishGame();
+
+return;
+}
+
+loadQuestion();
+}
+
+function finishGame(){
+
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+let finalScore=Math.round(score/questions.length*100);
+
+document.getElementById("scoreText").innerHTML=
+`Your Score: ${finalScore}/100`;
+}
+
+</script>
+
+</body>
+</html>
